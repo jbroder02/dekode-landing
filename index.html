@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dekode — Decode What's Actually Going On</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #080808;
+      --indigo: #6366f1;
+      --white: #f5f5f0;
+      --gray: #9ca3af;
+      --card: #111111;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    }
+
+    .logo {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--indigo);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--gray);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--indigo);
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-title {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      max-width: 900px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+
+    .hero-title span {
+      color: var(--indigo);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(18px, 2.5vw, 22px);
+      color: var(--gray);
+      max-width: 540px;
+      line-height: 1.6;
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.6s;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: var(--white);
+      padding: 16px 36px;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--white);
+      padding: 16px 36px;
+      border-radius: 4px;
+      border: 1px solid #333;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: border-color 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-secondary:hover { border-color: var(--indigo); transform: translateY(-2px); }
+
+    /* DIVIDER */
+    .divider {
+      width: 60px;
+      height: 3px;
+      background: var(--indigo);
+      margin: 0 48px 80px;
+    }
+
+    /* SECTIONS */
+    .section {
+      padding: 80px 48px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--indigo);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      max-width: 700px;
+      margin-bottom: 64px;
+    }
+
+    /* PILLARS */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+      background: #1a1a1a;
+      border: 1px solid #1a1a1a;
+    }
+
+    .pillar {
+      background: var(--black);
+      padding: 48px 40px;
+      transition: background 0.3s;
+    }
+
+    .pillar:hover { background: #0d0d0d; }
+
+    .pillar-number {
+      font-family: 'Barlow', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: #1e1e2e;
+      margin-bottom: 24px;
+      line-height: 1;
+    }
+
+    .pillar-title {
+      font-family: 'Barlow', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .pillar-body {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.7;
+    }
+
+    /* MANIFESTO */
+    .manifesto {
+      padding: 80px 48px;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .manifesto-text {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(22px, 3vw, 38px);
+      font-weight: 800;
+      line-height: 1.4;
+      max-width: 900px;
+      letter-spacing: -0.3px;
+    }
+
+    .manifesto-text em {
+      font-style: normal;
+      color: var(--indigo);
+    }
+
+    /* TOPICS */
+    .topics-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 48px;
+    }
+
+    .topic-tag {
+      padding: 10px 20px;
+      border: 1px solid #222;
+      border-radius: 2px;
+      font-size: 13px;
+      color: var(--gray);
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .topic-tag:hover {
+      border-color: var(--indigo);
+      color: var(--white);
+    }
+
+    /* PLATFORMS */
+    .platforms {
+      padding: 80px 48px;
+    }
+
+    .platform-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 48px;
+    }
+
+    .platform-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 0;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .platform-name {
+      font-family: 'Barlow', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .platform-handle {
+      color: var(--indigo);
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+
+    .platform-handle:hover { text-decoration: underline; }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(99,102,241,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+
+    .cta-sub {
+      color: var(--gray);
+      font-size: 18px;
+      margin-bottom: 48px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--indigo);
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: #444;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .hero, .section, .manifesto, .platforms, .cta-section { padding-left: 24px; padding-right: 24px; }
+      .divider { margin-left: 24px; }
+      footer { padding: 32px 24px; flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Dekode</div>
+    <ul class="nav-links">
+      <li><a href="#what">What</a></li>
+      <li><a href="#topics">Topics</a></li>
+      <li><a href="#follow">Follow</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">AI · Tech · Business · Decoded</div>
+    <h1 class="hero-title">Stop consuming.<br>Start <span>understanding.</span></h1>
+    <p class="hero-subtitle">Dekode cuts through the noise on AI, tech, and business — with the contrarian takes nobody else will give you.</p>
+    <div class="hero-cta">
+      <a href="https://instagram.com/thedekode" class="btn-primary" target="_blank">Follow on Instagram</a>
+      <a href="https://youtube.com/@thedekode" class="btn-secondary" target="_blank">YouTube</a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- WHAT WE DO -->
+  <section class="section" id="what">
+    <div class="section-label">What is Dekode</div>
+    <h2 class="section-title">The briefing you actually need. Not the one you're getting.</h2>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-number">01</div>
+        <div class="pillar-title">Challenge Conventional Wisdom</div>
+        <p class="pillar-body">Most advice is recycled consensus. We ask the uncomfortable questions everyone else skips — and follow the logic wherever it leads.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-number">02</div>
+        <div class="pillar-title">Make Complex Things Simple</div>
+        <p class="pillar-body">AI, tech, and business are moving fast. Dekode translates what's actually happening into language that makes you smarter, not more anxious.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-number">03</div>
+        <div class="pillar-title">Always Leave You Better Off</div>
+        <p class="pillar-body">Every piece of content ends with a better path forward. Not cynicism. Not doom. Actionable clarity on what to do with what you now know.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <div class="manifesto">
+    <p class="manifesto-text">
+      The world doesn't need more content. It needs <em>better thinking.</em> Dekode exists for the people who want to understand what's actually going on — and use that understanding to <em>get ahead.</em>
+    </p>
+  </div>
+
+  <!-- TOPICS -->
+  <section class="section" id="topics">
+    <div class="section-label">What We Cover</div>
+    <h2 class="section-title">The intersection of AI, money, and how to think.</h2>
+    <div class="topics-grid">
+      <div class="topic-tag">AI & The Future of Work</div>
+      <div class="topic-tag">Money & Investing</div>
+      <div class="topic-tag">Entrepreneurship</div>
+      <div class="topic-tag">Productivity (Done Right)</div>
+      <div class="topic-tag">Career Strategy</div>
+      <div class="topic-tag">Decision Making</div>
+      <div class="topic-tag">Tech & Society</div>
+      <div class="topic-tag">Learning Faster</div>
+      <div class="topic-tag">Hidden Incentives</div>
+      <div class="topic-tag">Systems Thinking</div>
+    </div>
+  </section>
+
+  <!-- PLATFORMS -->
+  <section class="platforms" id="follow">
+    <div class="section-label">Find Us</div>
+    <h2 class="section-title">Where to follow Dekode.</h2>
+    <div class="platform-list">
+      <div class="platform-item">
+        <span class="platform-name">Instagram</span>
+        <a href="https://instagram.com/thedekode" class="platform-handle" target="_blank">@thedekode</a>
+      </div>
+      <div class="platform-item">
+        <span class="platform-name">YouTube</span>
+        <a href="https://youtube.com/@thedekode" class="platform-handle" target="_blank">@thedekode</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2 class="cta-title">Ready to think<br>differently?</h2>
+    <p class="cta-sub">Join the people who'd rather understand the world than just scroll through it.</p>
+    <a href="https://instagram.com/thedekode" class="btn-primary" target="_blank">Follow @thedekode</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Dekode</div>
+    <div class="footer-copy">© 2026 Dekode. thedekode.com</div>
+  </footer>
+
+</body>
+</html>
